@@ -1,0 +1,2005 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Finance Management System</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.5;
+            padding: 8px;
+            font-size: 13px;
+        }
+        
+        .container {
+            max-width: 99%;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        
+        .app-title {
+            width: 100%;
+            text-align: center;
+            margin-bottom: 5px;
+            color: #2c3e50;
+            padding-bottom: 5px;
+            border-bottom: 2px solid #3498db;
+            font-size: 1.4rem;
+        }
+        
+        .summary-section {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 8px;
+            justify-content: space-between;
+        }
+        
+        .summary-card {
+            background: white;
+            border-radius: 6px;
+            padding: 6px 10px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.06);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            flex: 1;
+            min-width: 120px;
+        }
+        
+        .summary-value {
+            font-size: 1rem;
+            font-weight: 700;
+        }
+        
+        .summary-label {
+            font-size: 0.7rem;
+            color: #7f8c8d;
+            white-space: nowrap;
+        }
+        
+        .positive {
+            color: #27ae60;
+        }
+        
+        .negative {
+            color: #e74c3c;
+        }
+        
+        .monthly-search {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 8px;
+            padding: 6px 10px;
+            background: white;
+            border-radius: 6px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.06);
+        }
+        
+        .monthly-search label {
+            font-weight: 600;
+            font-size: 0.75rem;
+            white-space: nowrap;
+        }
+        
+        .month-input {
+            padding: 4px 6px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            width: 85px;
+        }
+        
+        .month-search-btn {
+            padding: 4px 8px;
+            background-color: #3498db;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.7rem;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+        
+        .month-search-btn:hover {
+            background-color: #2980b9;
+        }
+        
+        .current-month {
+            font-weight: 600;
+            color: #2c3e50;
+            margin-left: auto;
+            font-size: 0.7rem;
+        }
+        
+        .toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-bottom: 8px;
+            padding: 6px;
+            background: white;
+            border-radius: 6px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.06);
+        }
+        
+        .toolbar-btn {
+            padding: 5px 8px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.7rem;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            background-color: #3498db;
+            color: white;
+        }
+        
+        .toolbar-btn:hover {
+            background-color: #2980b9;
+        }
+        
+        .toolbar-btn.delete {
+            background-color: #e74c3c;
+        }
+        
+        .toolbar-btn.delete:hover {
+            background-color: #c0392b;
+        }
+        
+        .toolbar-btn.export {
+            background-color: #2ecc71;
+        }
+        
+        .toolbar-btn.export:hover {
+            background-color: #27ae60;
+        }
+        
+        .toolbar-btn.upload {
+            background-color: #9b59b6;
+        }
+        
+        .toolbar-btn.upload:hover {
+            background-color: #8e44ad;
+        }
+        
+        .toolbar-btn.undo {
+            background-color: #f39c12;
+        }
+        
+        .toolbar-btn.undo:hover {
+            background-color: #d68910;
+        }
+        
+        .toolbar-btn.redo {
+            background-color: #1abc9c;
+        }
+        
+        .toolbar-btn.redo:hover {
+            background-color: #16a085;
+        }
+        
+        .file-input-container {
+            position: relative;
+            overflow: hidden;
+            display: inline-block;
+        }
+        
+        .file-input-container input[type="file"] {
+            position: absolute;
+            left: 0;
+            top: 0;
+            opacity: 0;
+            width: 100%;
+            height: 100%;
+            cursor: pointer;
+        }
+        
+        .main-content {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            height: calc(100vh - 170px);
+        }
+        
+        .left-panel {
+            flex: 1;
+            min-width: 300px;
+            max-width: 380px;
+            background: white;
+            border-radius: 8px;
+            padding: 10px;
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.08);
+            overflow-y: auto;
+            max-height: 100%;
+        }
+        
+        .form-section {
+            margin-bottom: 8px;
+        }
+        
+        .section-title {
+            font-size: 0.9rem;
+            color: #3498db;
+            margin-bottom: 8px;
+            padding-bottom: 4px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .form-row {
+            display: flex;
+            flex-direction: column;
+            margin-bottom: 5px;
+        }
+        
+        .compact-row {
+            display: flex;
+            gap: 5px;
+            margin-bottom: 5px;
+        }
+        
+        .form-group {
+            flex: 1;
+            margin-bottom: 3px;
+        }
+        
+        .form-group.full-width {
+            width: 100%;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 2px;
+            font-weight: 600;
+            color: #555;
+            font-size: 0.7rem;
+        }
+        
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 4px 5px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            transition: border 0.3s;
+            height: 26px;
+        }
+        
+        .form-group textarea {
+            height: 36px;
+            resize: vertical;
+        }
+        
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+            border-color: #3498db;
+            outline: none;
+        }
+        
+        .form-group input:disabled {
+            background-color: #f5f5f5;
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+        
+        .form-group input.highlight-field {
+            border: 2px solid #3498db;
+            background-color: #e8f4fd;
+        }
+        
+        .amount-info {
+            background-color: #f8f9fa;
+            padding: 3px 5px;
+            border-radius: 4px;
+            font-size: 0.65rem;
+            margin-top: 2px;
+            border-left: 2px solid #3498db;
+        }
+        
+        .amount-info.negative-balance {
+            border-left-color: #e74c3c;
+            color: #e74c3c;
+            font-weight: 600;
+        }
+        
+        .amount-info.positive-balance {
+            border-left-color: #27ae60;
+            color: #27ae60;
+        }
+        
+        .button-group {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 5px;
+            margin-top: 8px;
+        }
+        
+        .btn {
+            padding: 5px 3px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.7rem;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 26px;
+        }
+        
+        .btn i {
+            margin-right: 3px;
+            font-size: 0.7rem;
+        }
+        
+        .btn-save {
+            background-color: #2ecc71;
+            color: white;
+        }
+        
+        .btn-save:hover {
+            background-color: #27ae60;
+        }
+        
+        .btn-edit {
+            background-color: #3498db;
+            color: white;
+        }
+        
+        .btn-edit:hover {
+            background-color: #2980b9;
+        }
+        
+        .btn-delete {
+            background-color: #e74c3c;
+            color: white;
+        }
+        
+        .btn-delete:hover {
+            background-color: #c0392b;
+        }
+        
+        .btn-clear {
+            background-color: #95a5a6;
+            color: white;
+        }
+        
+        .btn-clear:hover {
+            background-color: #7f8c8d;
+        }
+        
+        .right-panel {
+            flex: 2;
+            min-width: 580px;
+            background: white;
+            border-radius: 8px;
+            padding: 10px;
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.08);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        
+        .search-section {
+            margin-bottom: 8px;
+        }
+        
+        .search-box {
+            width: 100%;
+            padding: 5px 6px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            margin-bottom: 6px;
+            height: 26px;
+        }
+        
+        .filter-section {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+            margin-bottom: 8px;
+        }
+        
+        .filter-select {
+            flex: 1;
+            min-width: 100px;
+            padding: 4px 5px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 0.7rem;
+            height: 26px;
+        }
+        
+        .table-container {
+            flex: 1;
+            overflow: auto;
+            border: 1px solid #eee;
+            border-radius: 4px;
+            font-size: 0.7rem;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 850px;
+            font-size: 0.7rem;
+        }
+        
+        thead {
+            background-color: #2c3e50;
+            color: white;
+            position: sticky;
+            top: 0;
+        }
+        
+        th {
+            padding: 6px 5px;
+            text-align: left;
+            font-weight: 600;
+            cursor: pointer;
+            user-select: none;
+            font-size: 0.7rem;
+            white-space: nowrap;
+        }
+        
+        th i {
+            margin-left: 3px;
+            font-size: 0.65rem;
+        }
+        
+        tbody tr {
+            border-bottom: 1px solid #eee;
+            transition: background-color 0.2s;
+        }
+        
+        tbody tr:hover {
+            background-color: #f9f9f9;
+        }
+        
+        td {
+            padding: 5px;
+            max-width: 120px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        
+        .type-sale {
+            background-color: rgba(46, 204, 113, 0.1);
+            color: #27ae60;
+            font-weight: 600;
+            padding: 2px 4px;
+            border-radius: 2px;
+            font-size: 0.65rem;
+        }
+        
+        .type-purchase {
+            background-color: rgba(52, 152, 219, 0.1);
+            color: #2980b9;
+            font-weight: 600;
+            padding: 2px 4px;
+            border-radius: 2px;
+            font-size: 0.65rem;
+        }
+        
+        .type-cash {
+            background-color: rgba(243, 156, 18, 0.1);
+            color: #d35400;
+            font-weight: 600;
+            padding: 2px 4px;
+            border-radius: 2px;
+            font-size: 0.65rem;
+        }
+        
+        .type-bank {
+            background-color: rgba(155, 89, 182, 0.1);
+            color: #8e44ad;
+            font-weight: 600;
+            padding: 2px 4px;
+            border-radius: 2px;
+            font-size: 0.65rem;
+        }
+        
+        .type-payment {
+            background-color: rgba(231, 76, 60, 0.1);
+            color: #c0392b;
+            font-weight: 600;
+            padding: 2px 4px;
+            border-radius: 2px;
+            font-size: 0.65rem;
+        }
+        
+        .type-other {
+            background-color: rgba(149, 165, 166, 0.1);
+            color: #7f8c8d;
+            font-weight: 600;
+            padding: 2px 4px;
+            border-radius: 2px;
+            font-size: 0.65rem;
+        }
+        
+        .cash-positive {
+            color: #27ae60;
+            font-weight: 600;
+        }
+        
+        .cash-negative {
+            color: #e74c3c;
+            font-weight: 600;
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 3px;
+        }
+        
+        .action-btn {
+            padding: 2px 4px;
+            border: none;
+            border-radius: 2px;
+            cursor: pointer;
+            font-size: 0.65rem;
+        }
+        
+        .edit-btn {
+            background-color: #3498db;
+            color: white;
+        }
+        
+        .delete-btn {
+            background-color: #e74c3c;
+            color: white;
+        }
+        
+        .form-status {
+            padding: 5px;
+            border-radius: 4px;
+            margin-top: 6px;
+            display: none;
+            text-align: center;
+            font-size: 0.7rem;
+        }
+        
+        .success {
+            background-color: rgba(46, 204, 113, 0.2);
+            color: #27ae60;
+            border: 1px solid #2ecc71;
+        }
+        
+        .error {
+            background-color: rgba(231, 76, 60, 0.2);
+            color: #c0392b;
+            border: 1px solid #e74c3c;
+        }
+        
+        .warning {
+            background-color: rgba(243, 156, 18, 0.2);
+            color: #d35400;
+            border: 1px solid #f39c12;
+        }
+        
+        .select-checkbox {
+            width: 14px;
+            height: 14px;
+            cursor: pointer;
+        }
+        
+        .selected-row {
+            background-color: #e3f2fd !important;
+        }
+        
+        .highlight {
+            background-color: #fffacd;
+        }
+        
+        @media (max-width: 1100px) {
+            .main-content {
+                flex-direction: column;
+                height: auto;
+            }
+            .left-panel, .right-panel {
+                min-width: 100%;
+                max-width: 100%;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .summary-section {
+                flex-wrap: wrap;
+            }
+            .button-group {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .monthly-search {
+                flex-wrap: wrap;
+            }
+            .current-month {
+                margin-left: 0;
+                width: 100%;
+                text-align: center;
+                margin-top: 4px;
+            }
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+        }
+        
+        .modal-content {
+            background-color: white;
+            margin: 5% auto;
+            padding: 15px;
+            border-radius: 8px;
+            width: 500px;
+            max-width: 90%;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .modal-title {
+            font-size: 1.1rem;
+            color: #2c3e50;
+        }
+        
+        .close-modal {
+            cursor: pointer;
+            font-size: 1.3rem;
+            color: #7f8c8d;
+        }
+        
+        .close-modal:hover {
+            color: #333;
+        }
+        
+        .modal-body {
+            margin-bottom: 12px;
+        }
+        
+        .modal-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: 8px;
+        }
+        
+        .modal-btn {
+            padding: 6px 12px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.8rem;
+        }
+        
+        .modal-btn.primary {
+            background-color: #3498db;
+            color: white;
+        }
+        
+        .modal-btn.primary:hover {
+            background-color: #2980b9;
+        }
+        
+        .modal-btn.secondary {
+            background-color: #95a5a6;
+            color: white;
+        }
+        
+        .modal-btn.secondary:hover {
+            background-color: #7f8c8d;
+        }
+        
+        .upload-instructions {
+            background-color: #f8f9fa;
+            padding: 8px;
+            border-radius: 4px;
+            margin-top: 8px;
+            font-size: 0.75rem;
+        }
+        
+        .upload-instructions h4 {
+            margin-bottom: 5px;
+            font-size: 0.85rem;
+        }
+        
+        .upload-instructions ul {
+            margin-left: 15px;
+            margin-bottom: 8px;
+        }
+        
+        .upload-status {
+            margin-top: 8px;
+            padding: 6px;
+            border-radius: 4px;
+            font-size: 0.7rem;
+            display: none;
+        }
+        
+        .upload-status.success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .upload-status.error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .upload-status.warning {
+            background-color: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffeeba;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1 class="app-title">Finance Management System</h1>
+        
+        <div class="monthly-search">
+            <label for="monthSearch">Monthly Summary:</label>
+            <input type="text" id="monthSearch" class="month-input" placeholder="Jan 26">
+            <button class="month-search-btn" id="searchMonthBtn"><i class="fas fa-search"></i> Search</button>
+            <button class="month-search-btn" id="clearMonthBtn"><i class="fas fa-times"></i> Clear</button>
+            <div class="current-month" id="currentMonthDisplay"></div>
+        </div>
+        
+        <div class="summary-section" id="summarySection"></div>
+        
+        <div class="toolbar">
+            <button class="toolbar-btn export" id="exportBtn"><i class="fas fa-file-excel"></i> Export to Excel</button>
+            <div class="file-input-container">
+                <button class="toolbar-btn upload" id="uploadBtn"><i class="fas fa-upload"></i> Upload Data</button>
+                <input type="file" id="fileUpload" accept=".json,.csv">
+            </div>
+            <button class="toolbar-btn delete" id="multiDeleteBtn" disabled><i class="fas fa-trash"></i> Delete Selected</button>
+            <button class="toolbar-btn undo" id="undoBtn" disabled><i class="fas fa-undo"></i> Undo</button>
+            <button class="toolbar-btn redo" id="redoBtn" disabled><i class="fas fa-redo"></i> Redo</button>
+        </div>
+        
+        <div class="main-content">
+            <div class="left-panel">
+                <div class="form-section">
+                    <h2 class="section-title">Transaction Entry</h2>
+                    <form id="transactionForm">
+                        <div class="compact-row">
+                            <div class="form-group">
+                                <label for="slNo">Sl# (Next)</label>
+                                <input type="text" id="slNo" readonly>
+                            </div>
+                            <div class="form-group">
+                                <label for="date">Date</label>
+                                <input type="date" id="date" required>
+                            </div>
+                        </div>
+                        
+                        <div class="compact-row">
+                            <div class="form-group">
+                                <label for="type">Type</label>
+                                <select id="type" required>
+                                    <option value="">Select Type</option>
+                                    <option value="Sale">Sale</option>
+                                    <option value="Purchase">Purchase</option>
+                                    <option value="Bank">Bank</option>
+                                    <option value="Cash">Cash</option>
+                                    <option value="Payment">Payment</option>
+                                    <option value="Shop">Shop</option>
+                                    <option value="Vehicle">Vehicle</option>
+                                    <option value="Food">Food</option>
+                                    <option value="Salary">Salary</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="billNo">Bill #</label>
+                                <input type="text" id="billNo">
+                                <div id="billSumInfo" class="amount-info" style="display: none;"></div>
+                            </div>
+                        </div>
+                        
+                        <div class="compact-row">
+                            <div class="form-group">
+                                <label for="name">Name</label>
+                                <input type="text" id="name" required>
+                                <div id="nameSumInfo" class="amount-info" style="display: none;"></div>
+                            </div>
+                        </div>
+                        
+                        <div class="form-row">
+                            <div class="form-group full-width">
+                                <label for="description">Description</label>
+                                <textarea id="description" rows="2"></textarea>
+                            </div>
+                        </div>
+                        
+                        <div class="compact-row">
+                            <div class="form-group">
+                                <label for="cashReceived">Cash Received</label>
+                                <input type="number" id="cashReceived" step="0.01" min="0" placeholder="0.00">
+                            </div>
+                            <div class="form-group">
+                                <label for="cashIssued">Cash Issued</label>
+                                <input type="number" id="cashIssued" step="0.01" min="0" placeholder="0.00">
+                            </div>
+                        </div>
+                        
+                        <div class="compact-row">
+                            <div class="form-group">
+                                <label for="sale">Sale</label>
+                                <input type="number" id="sale" step="0.01" min="0" placeholder="0.00">
+                            </div>
+                            <div class="form-group">
+                                <label for="purchase">Purchase</label>
+                                <input type="number" id="purchase" step="0.01" min="0" placeholder="0.00">
+                            </div>
+                        </div>
+                        
+                        <div class="form-status" id="formStatus"></div>
+                        
+                        <div class="button-group">
+                            <button type="button" class="btn btn-save" id="saveBtn"><i class="fas fa-save"></i> Save</button>
+                            <button type="button" class="btn btn-edit" id="editBtn" disabled><i class="fas fa-edit"></i> Edit</button>
+                            <button type="button" class="btn btn-delete" id="deleteBtn" disabled><i class="fas fa-trash"></i> Delete</button>
+                            <button type="button" class="btn btn-clear" id="clearBtn"><i class="fas fa-broom"></i> Clear</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            
+            <div class="right-panel">
+                <div class="search-section">
+                    <input type="text" id="globalSearch" class="search-box" placeholder="Search across all columns...">
+                    
+                    <div class="filter-section">
+                        <select id="filterType" class="filter-select">
+                            <option value="">All Types</option>
+                            <option value="Sale">Sale</option>
+                            <option value="Purchase">Purchase</option>
+                            <option value="Bank">Bank</option>
+                            <option value="Cash">Cash</option>
+                            <option value="Payment">Payment</option>
+                            <option value="Shop">Shop</option>
+                            <option value="Vehicle">Vehicle</option>
+                            <option value="Food">Food</option>
+                            <option value="Salary">Salary</option>
+                        </select>
+                        
+                        <select id="sortColumn" class="filter-select">
+                            <option value="slNo">Sort by Sl#</option>
+                            <option value="date">Sort by Date</option>
+                            <option value="type">Sort by Type</option>
+                            <option value="billNo">Sort by Bill#</option>
+                            <option value="name">Sort by Name</option>
+                            <option value="cash">Sort by Cash</option>
+                            <option value="sale">Sort by Sale</option>
+                            <option value="purchase">Sort by Purchase</option>
+                        </select>
+                        
+                        <select id="sortOrder" class="filter-select">
+                            <option value="desc">Newest First</option>
+                            <option value="asc">Oldest First</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="table-container">
+                    <table id="transactionTable">
+                        <thead>
+                            <tr>
+                                <th style="width: 30px;"><input type="checkbox" id="selectAllCheckbox" class="select-checkbox"></th>
+                                <th data-column="slNo">Sl# <i class="fas fa-sort"></i></th>
+                                <th data-column="date">Date <i class="fas fa-sort"></i></th>
+                                <th data-column="type">Type <i class="fas fa-sort"></i></th>
+                                <th data-column="billNo">Bill# <i class="fas fa-sort"></i></th>
+                                <th data-column="name">Name <i class="fas fa-sort"></i></th>
+                                <th data-column="description">Description</th>
+                                <th data-column="cash">Cash <i class="fas fa-sort"></i></th>
+                                <th data-column="sale">Sale <i class="fas fa-sort"></i></th>
+                                <th data-column="purchase">Purchase <i class="fas fa-sort"></i></th>
+                                <th data-column="updated">Updated</th>
+                                <th style="width: 60px;">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="transactionTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div id="uploadModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-title">Upload Data</div>
+                <div class="close-modal" id="closeModal">&times;</div>
+            </div>
+            <div class="modal-body">
+                <div class="upload-instructions">
+                    <h4>Instructions:</h4>
+                    <ul>
+                        <li>Upload CSV files with transaction data</li>
+                        <li>Format: Date, Type, Name, Cash, Sale, Purchase (or any format)</li>
+                        <li>Data will be merged with existing transactions</li>
+                    </ul>
+                </div>
+                <div style="margin-top: 10px;">
+                    <label for="modalFileUpload" style="display: block; margin-bottom: 5px; font-weight: 600; font-size: 0.8rem;">Select file:</label>
+                    <input type="file" id="modalFileUpload" accept=".json,.csv" style="width: 100%; padding: 6px; border: 1px solid #ddd; border-radius: 4px;">
+                </div>
+                <div id="uploadPreview" style="margin-top: 10px; display: none;">
+                    <h4 style="font-size: 0.85rem;">Preview (first 5 records):</h4>
+                    <div id="previewContent" style="max-height: 120px; overflow-y: auto; background-color: #f8f9fa; padding: 8px; border-radius: 4px; font-size: 0.7rem;"></div>
+                </div>
+                <div id="uploadStatusMsg" class="upload-status"></div>
+            </div>
+            <div class="modal-footer">
+                <button class="modal-btn secondary" id="cancelUpload">Cancel</button>
+                <button class="modal-btn primary" id="confirmUpload" disabled>Upload Data</button>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Transaction data storage
+        let transactions = [];
+        let currentEditId = null;
+        let slNoCounter = 1;
+        let lastSearchName = "";
+        let selectedTransactions = new Set();
+        let currentMonthSummary = null;
+        
+        let history = [];
+        let historyIndex = -1;
+        const MAX_HISTORY = 50;
+        
+        const monthNames = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
+        const monthDisplayNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            loadTransactions();
+            updateTransactionCount();
+            setCurrentDate();
+            updateSummary();
+            updateCurrentMonthDisplay();
+            updateNextSlNo();
+            
+            document.getElementById('saveBtn').addEventListener('click', saveTransaction);
+            document.getElementById('editBtn').addEventListener('click', updateTransaction);
+            document.getElementById('deleteBtn').addEventListener('click', deleteTransaction);
+            document.getElementById('clearBtn').addEventListener('click', clearForm);
+            
+            document.getElementById('billNo').addEventListener('change', function() {
+                checkBillNumber();
+                if (document.getElementById('name').disabled) {
+                    document.getElementById('description').focus();
+                }
+            });
+            
+            document.getElementById('name').addEventListener('input', function() {
+                checkNameExact();
+                if (this.value.trim().length > 0) {
+                    searchByName(this.value.trim());
+                } else {
+                    document.getElementById('globalSearch').value = '';
+                    filterTransactions();
+                }
+            });
+            
+            document.getElementById('type').addEventListener('change', updateFieldStates);
+            
+            document.getElementById('globalSearch').addEventListener('input', filterTransactions);
+            document.getElementById('filterType').addEventListener('change', filterTransactions);
+            document.getElementById('sortColumn').addEventListener('change', sortTransactions);
+            document.getElementById('sortOrder').addEventListener('change', sortTransactions);
+            
+            document.querySelectorAll('th[data-column]').forEach(header => {
+                header.addEventListener('click', () => {
+                    const column = header.getAttribute('data-column');
+                    document.getElementById('sortColumn').value = column;
+                    sortTransactions();
+                });
+            });
+            
+            document.getElementById('type').focus();
+            
+            document.getElementById('searchMonthBtn').addEventListener('click', searchMonthlySummary);
+            document.getElementById('clearMonthBtn').addEventListener('click', clearMonthlySearch);
+            document.getElementById('monthSearch').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') searchMonthlySummary();
+            });
+            
+            document.getElementById('exportBtn').addEventListener('click', exportToExcel);
+            document.getElementById('uploadBtn').addEventListener('click', openUploadModal);
+            document.getElementById('multiDeleteBtn').addEventListener('click', deleteSelectedTransactions);
+            document.getElementById('selectAllCheckbox').addEventListener('change', toggleSelectAll);
+            document.getElementById('undoBtn').addEventListener('click', undoAction);
+            document.getElementById('redoBtn').addEventListener('click', redoAction);
+            
+            document.getElementById('modalFileUpload').addEventListener('change', handleFileSelect);
+            document.getElementById('confirmUpload').addEventListener('click', uploadData);
+            document.getElementById('cancelUpload').addEventListener('click', closeUploadModal);
+            document.getElementById('closeModal').addEventListener('click', closeUploadModal);
+            
+            if (transactions.length === 0) {
+                addSampleData();
+            }
+            
+            sortBySlNoDesc();
+            saveToHistory();
+            renderTransactions();
+        });
+        
+        function sortBySlNoDesc() {
+            transactions.sort((a, b) => b.slNo - a.slNo);
+            renderTransactions();
+        }
+        
+        function updateNextSlNo() {
+            document.getElementById('slNo').value = slNoCounter;
+        }
+        
+        function updateFieldStates() {
+            const type = document.getElementById('type').value;
+            const saleField = document.getElementById('sale');
+            const purchaseField = document.getElementById('purchase');
+            const billNoField = document.getElementById('billNo');
+            
+            saleField.classList.remove('highlight-field');
+            purchaseField.classList.remove('highlight-field');
+            
+            if (type === 'Sale') {
+                saleField.disabled = false;
+                saleField.classList.add('highlight-field');
+            } else {
+                saleField.disabled = true;
+                saleField.value = '';
+            }
+            
+            if (type === 'Purchase') {
+                purchaseField.disabled = false;
+                purchaseField.classList.add('highlight-field');
+            } else {
+                purchaseField.disabled = true;
+                purchaseField.value = '';
+            }
+            
+            const billActiveTypes = ['Sale', 'Purchase', 'Payment'];
+            if (billActiveTypes.includes(type)) {
+                billNoField.disabled = false;
+            } else {
+                billNoField.disabled = true;
+                billNoField.value = '';
+            }
+        }
+        
+        function saveToHistory() {
+            if (historyIndex < history.length - 1) {
+                history = history.slice(0, historyIndex + 1);
+            }
+            history.push(JSON.stringify(transactions));
+            historyIndex++;
+            if (history.length > MAX_HISTORY) {
+                history.shift();
+                historyIndex--;
+            }
+            updateUndoRedoButtons();
+        }
+        
+        function undoAction() {
+            if (historyIndex > 0) {
+                historyIndex--;
+                transactions = JSON.parse(history[historyIndex]);
+                saveTransactions();
+                renderTransactions();
+                updateSummary();
+                updateCurrentMonthDisplay();
+                updateUndoRedoButtons();
+                sortBySlNoDesc();
+                showFormStatus('Undo completed', 'success');
+            }
+        }
+        
+        function redoAction() {
+            if (historyIndex < history.length - 1) {
+                historyIndex++;
+                transactions = JSON.parse(history[historyIndex]);
+                saveTransactions();
+                renderTransactions();
+                updateSummary();
+                updateCurrentMonthDisplay();
+                updateUndoRedoButtons();
+                sortBySlNoDesc();
+                showFormStatus('Redo completed', 'success');
+            }
+        }
+        
+        function updateUndoRedoButtons() {
+            document.getElementById('undoBtn').disabled = historyIndex <= 0;
+            document.getElementById('redoBtn').disabled = historyIndex >= history.length - 1;
+        }
+        
+        function setCurrentDate() {
+            const today = new Date();
+            const formattedDate = today.toISOString().split('T')[0];
+            document.getElementById('date').value = formattedDate;
+        }
+        
+        function generateId() {
+            return Date.now().toString(36) + Math.random().toString(36).substr(2);
+        }
+        
+        function saveTransaction() {
+            const transaction = getFormData();
+            
+            if (!validateForm(transaction)) {
+                showFormStatus('Please fill in all required fields correctly.', 'error');
+                return;
+            }
+            
+            transaction.cash = (parseFloat(transaction.cashReceived) || 0) - (parseFloat(transaction.cashIssued) || 0);
+            transaction.slNo = slNoCounter++;
+            const now = new Date();
+            transaction.updated = now.toLocaleDateString() + ' ' + now.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+            
+            saveToHistory();
+            transactions.push(transaction);
+            saveTransactions();
+            clearForm();
+            sortBySlNoDesc();
+            updateSummary();
+            updateCurrentMonthDisplay();
+            updateNextSlNo();
+            showFormStatus('Transaction saved successfully!', 'success');
+            document.getElementById('type').focus();
+        }
+        
+        function updateTransaction() {
+            if (!currentEditId) return;
+            
+            const transaction = getFormData();
+            
+            if (!validateForm(transaction)) {
+                showFormStatus('Please fill in all required fields correctly.', 'error');
+                return;
+            }
+            
+            transaction.cash = (parseFloat(transaction.cashReceived) || 0) - (parseFloat(transaction.cashIssued) || 0);
+            transaction.slNo = parseInt(document.getElementById('slNo').value);
+            const now = new Date();
+            transaction.updated = now.toLocaleDateString() + ' ' + now.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+            
+            saveToHistory();
+            const index = transactions.findIndex(t => t.id === currentEditId);
+            if (index !== -1) {
+                transactions[index] = {...transaction, id: currentEditId};
+            }
+            
+            saveTransactions();
+            clearForm();
+            sortBySlNoDesc();
+            updateSummary();
+            updateCurrentMonthDisplay();
+            updateNextSlNo();
+            showFormStatus('Transaction updated successfully!', 'success');
+            document.getElementById('type').focus();
+        }
+        
+        function deleteTransaction() {
+            if (!currentEditId) return;
+            
+            if (confirm('Are you sure you want to delete this transaction?')) {
+                saveToHistory();
+                transactions = transactions.filter(t => t.id !== currentEditId);
+                resetSlNumbers();
+                saveTransactions();
+                clearForm();
+                sortBySlNoDesc();
+                updateSummary();
+                updateCurrentMonthDisplay();
+                updateNextSlNo();
+                showFormStatus('Transaction deleted successfully!', 'success');
+                document.getElementById('type').focus();
+            }
+        }
+        
+        function resetSlNumbers() {
+            const sortedTransactions = [...transactions].sort((a, b) => {
+                if (a.date === b.date) return a.slNo - b.slNo;
+                return new Date(a.date) - new Date(b.date);
+            });
+            
+            sortedTransactions.forEach((transaction, index) => {
+                transaction.slNo = index + 1;
+            });
+            
+            transactions = sortedTransactions;
+            slNoCounter = transactions.length + 1;
+        }
+        
+        function getFormData() {
+            return {
+                id: currentEditId || generateId(),
+                slNo: 0,
+                date: document.getElementById('date').value,
+                type: document.getElementById('type').value,
+                billNo: document.getElementById('billNo').value,
+                name: document.getElementById('name').value,
+                description: document.getElementById('description').value,
+                cashReceived: parseFloat(document.getElementById('cashReceived').value) || 0,
+                cashIssued: parseFloat(document.getElementById('cashIssued').value) || 0,
+                cash: 0,
+                sale: parseFloat(document.getElementById('sale').value) || 0,
+                purchase: parseFloat(document.getElementById('purchase').value) || 0,
+                updated: ''
+            };
+        }
+        
+        function validateForm(data) {
+            if (!data.date || !data.type || !data.name) {
+                return false;
+            }
+            return true;
+        }
+        
+        function clearForm() {
+            document.getElementById('slNo').value = '';
+            document.getElementById('billNo').value = '';
+            document.getElementById('name').value = '';
+            document.getElementById('name').disabled = false;
+            document.getElementById('description').value = '';
+            document.getElementById('cashReceived').value = '';
+            document.getElementById('cashIssued').value = '';
+            document.getElementById('sale').value = '';
+            document.getElementById('sale').disabled = false;
+            document.getElementById('purchase').value = '';
+            document.getElementById('purchase').disabled = false;
+            document.getElementById('billNo').disabled = false;
+            document.getElementById('type').value = '';
+            
+            document.getElementById('sale').classList.remove('highlight-field');
+            document.getElementById('purchase').classList.remove('highlight-field');
+            document.getElementById('globalSearch').value = '';
+            document.getElementById('filterType').value = '';
+            document.getElementById('billSumInfo').style.display = 'none';
+            document.getElementById('nameSumInfo').style.display = 'none';
+            
+            document.getElementById('editBtn').disabled = true;
+            document.getElementById('deleteBtn').disabled = true;
+            document.getElementById('saveBtn').disabled = false;
+            
+            currentEditId = null;
+            document.getElementById('formStatus').style.display = 'none';
+            filterTransactions();
+            lastSearchName = "";
+           // setCurrentDate();-------------------------------------------------------------------------------
+            updateNextSlNo();
+        }
+        
+        // Exact match name balance (case-insensitive)
+        function checkNameExact() {
+            const name = document.getElementById('name').value.trim();
+            if (!name) {
+                document.getElementById('nameSumInfo').style.display = 'none';
+                return;
+            }
+            
+            const nameTransactions = transactions.filter(t => t.name.toLowerCase() === name.toLowerCase());
+            
+            if (nameTransactions.length > 0) {
+                let sum = 0;
+                nameTransactions.forEach(t => {
+                    sum += t.cash - t.sale + t.purchase;
+                });
+                
+                const nameSumInfo = document.getElementById('nameSumInfo');
+                nameSumInfo.textContent = `Balance for "${name}": Rs. ${Math.abs(sum).toFixed(2)}`;
+                nameSumInfo.className = `amount-info ${sum >= 0 ? 'positive-balance' : 'negative-balance'}`;
+                nameSumInfo.style.display = 'block';
+            } else {
+                document.getElementById('nameSumInfo').style.display = 'none';
+            }
+        }
+        
+        function checkBillNumber() {
+            const billNo = document.getElementById('billNo').value.trim();
+            if (!billNo) {
+                document.getElementById('billSumInfo').style.display = 'none';
+                return false;
+            }
+            
+            const billTransactions = transactions.filter(t => t.billNo.toLowerCase() === billNo.toLowerCase());
+            
+            if (billTransactions.length > 0) {
+                document.getElementById('name').value = billTransactions[0].name;
+                document.getElementById('name').disabled = true;
+                
+                let sum = 0;
+                billTransactions.forEach(t => {
+                    sum += t.cash - t.sale + t.purchase;
+                });
+                
+                const billSumInfo = document.getElementById('billSumInfo');
+                billSumInfo.textContent = `Bill total: Rs. ${Math.abs(sum).toFixed(2)}`;
+                billSumInfo.className = `amount-info ${sum >= 0 ? 'positive-balance' : 'negative-balance'}`;
+                billSumInfo.style.display = 'block';
+                
+                checkNameExact();
+                searchByName(billTransactions[0].name);
+                return true;
+            } else {
+                document.getElementById('billSumInfo').style.display = 'none';
+                document.getElementById('name').disabled = false;
+                return false;
+            }
+        }
+        
+        function searchByName(name) {
+            lastSearchName = name.toLowerCase();
+            document.getElementById('globalSearch').value = name;
+            filterTransactions();
+        }
+        
+        function searchMonthlySummary() {
+            const monthInput = document.getElementById('monthSearch').value.trim();
+            if (!monthInput) {
+                showFormStatus('Please enter a month (e.g., Jan 26)', 'warning');
+                return;
+            }
+            
+            const monthMatch = monthInput.match(/^([a-zA-Z]{3})\s*(\d{2}|\d{4})$/);
+            if (!monthMatch) {
+                showFormStatus('Invalid format. Use "Jan 26" or "Jan 2026"', 'error');
+                return;
+            }
+            
+            const monthStr = monthMatch[1];
+            const yearStr = monthMatch[2];
+            const monthIndex = monthNames.indexOf(monthStr.toLowerCase());
+            
+            if (monthIndex === -1) {
+                showFormStatus('Invalid month name', 'error');
+                return;
+            }
+            
+            let year = parseInt(yearStr);
+            if (year < 100) year = 2000 + year;
+            
+            const startDate = new Date(year, monthIndex, 1);
+            const endDate = new Date(year, monthIndex + 1, 0);
+            
+            const monthlyTransactions = transactions.filter(t => {
+                const transDate = new Date(t.date);
+                return transDate >= startDate && transDate <= endDate;
+            });
+            
+            const monthlyCash = monthlyTransactions.reduce((sum, t) => sum + t.cash, 0);
+            const monthlySales = monthlyTransactions.reduce((sum, t) => sum + t.sale, 0);
+            const monthlyPurchases = monthlyTransactions.reduce((sum, t) => sum + t.purchase, 0);
+            const monthlyCount = monthlyTransactions.length;
+            
+            currentMonthSummary = { month: monthStr, year: year, cash: monthlyCash, sales: monthlySales, purchases: monthlyPurchases, count: monthlyCount };
+            
+            updateSummary(monthlyTransactions);
+            document.getElementById('currentMonthDisplay').textContent = `${monthDisplayNames[monthIndex]} ${year} - ${monthlyCount} transactions`;
+            showFormStatus(`Monthly summary for ${monthDisplayNames[monthIndex]} ${year} loaded`, 'success');
+        }
+        
+        function clearMonthlySearch() {
+            document.getElementById('monthSearch').value = '';
+            currentMonthSummary = null;
+            updateSummary();
+            updateCurrentMonthDisplay();
+            showFormStatus('Monthly search cleared', 'success');
+        }
+        
+        function updateCurrentMonthDisplay() {
+            const now = new Date();
+            const currentMonth = monthDisplayNames[now.getMonth()];
+            const currentYear = now.getFullYear();
+            if (!currentMonthSummary) {
+                document.getElementById('currentMonthDisplay').textContent = `Current: ${currentMonth} ${currentYear}`;
+            }
+        }
+        
+        function editTransaction(id) {
+            const transaction = transactions.find(t => t.id === id);
+            if (!transaction) return;
+            
+            document.getElementById('slNo').value = transaction.slNo;
+            document.getElementById('date').value = transaction.date;
+            document.getElementById('type').value = transaction.type;
+            document.getElementById('billNo').value = transaction.billNo;
+            document.getElementById('name').value = transaction.name;
+            document.getElementById('name').disabled = false;
+            document.getElementById('description').value = transaction.description;
+            document.getElementById('cashReceived').value = Math.max(0, transaction.cash);
+            document.getElementById('cashIssued').value = Math.max(0, -transaction.cash);
+            document.getElementById('sale').value = transaction.sale;
+            document.getElementById('purchase').value = transaction.purchase;
+            
+            updateFieldStates();
+            checkBillNumber();
+            checkNameExact();
+            
+            currentEditId = id;
+            document.getElementById('editBtn').disabled = false;
+            document.getElementById('deleteBtn').disabled = false;
+            document.getElementById('saveBtn').disabled = true;
+        }
+        
+        function renderTransactions(filteredTransactions = null) {
+            const tbody = document.getElementById('transactionTableBody');
+            tbody.innerHTML = '';
+            
+            const dataToRender = filteredTransactions || transactions;
+            
+            if (dataToRender.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="12" style="text-align: center; padding: 15px;">No transactions found</td></tr>';
+                updateMultiDeleteButton();
+                return;
+            }
+            
+            dataToRender.forEach(transaction => {
+                const row = document.createElement('tr');
+                const isSelected = selectedTransactions.has(transaction.id);
+                
+                let typeClass = '';
+                switch(transaction.type) {
+                    case 'Sale': typeClass = 'type-sale'; break;
+                    case 'Purchase': typeClass = 'type-purchase'; break;
+                    case 'Cash': typeClass = 'type-cash'; break;
+                    case 'Bank': typeClass = 'type-bank'; break;
+                    case 'Payment': typeClass = 'type-payment'; break;
+                    default: typeClass = 'type-other';
+                }
+                
+                const rowClass = lastSearchName && transaction.name.toLowerCase().includes(lastSearchName) ? 'highlight' : '';
+                const selectedClass = isSelected ? 'selected-row' : '';
+                const cashClass = transaction.cash >= 0 ? 'cash-positive' : 'cash-negative';
+                
+                row.innerHTML = `
+                    <td><input type="checkbox" class="select-checkbox transaction-checkbox" data-id="${transaction.id}" ${isSelected ? 'checked' : ''} onchange="toggleTransactionSelection('${transaction.id}', this.checked)"></td>
+                    <td>${transaction.slNo}</td>
+                    <td>${transaction.date}</td>
+                    <td><span class="${typeClass}">${transaction.type}</span></td>
+                    <td>${transaction.billNo || ''}</td>
+                    <td class="${rowClass} ${selectedClass}">${transaction.name}</td>
+                    <td title="${transaction.description}">${transaction.description || ''}</td>
+                    <td class="${cashClass}">${transaction.cash >= 0 ? '+' : ''}Rs. ${Math.abs(transaction.cash).toFixed(2)}</td>
+                    <td>Rs. ${transaction.sale.toFixed(2)}</td>
+                    <td>Rs. ${transaction.purchase.toFixed(2)}</td>
+                    <td>${transaction.updated}</td>
+                    <td><div class="action-buttons"><button class="action-btn edit-btn" onclick="editTransaction('${transaction.id}')">Edit</button></div></td>
+                `;
+                
+                tbody.appendChild(row);
+            });
+            
+            updateMultiDeleteButton();
+            updateSelectAllCheckbox();
+        }
+        
+        function toggleTransactionSelection(id, isSelected) {
+            if (isSelected) {
+                selectedTransactions.add(id);
+            } else {
+                selectedTransactions.delete(id);
+            }
+            
+            document.querySelectorAll(`.transaction-checkbox[data-id="${id}"]`).forEach(checkbox => {
+                const row = checkbox.closest('tr');
+                if (row) {
+                    if (isSelected) row.classList.add('selected-row');
+                    else row.classList.remove('selected-row');
+                }
+            });
+            
+            updateMultiDeleteButton();
+            updateSelectAllCheckbox();
+        }
+        
+        function toggleSelectAll(event) {
+            const isChecked = event.target.checked;
+            document.querySelectorAll('.transaction-checkbox').forEach(checkbox => {
+                checkbox.checked = isChecked;
+                const id = checkbox.getAttribute('data-id');
+                if (isChecked) {
+                    selectedTransactions.add(id);
+                    checkbox.closest('tr').classList.add('selected-row');
+                } else {
+                    selectedTransactions.delete(id);
+                    checkbox.closest('tr').classList.remove('selected-row');
+                }
+            });
+            updateMultiDeleteButton();
+        }
+        
+        function updateSelectAllCheckbox() {
+            const dataToRender = getCurrentDisplayedTransactions();
+            const allSelected = dataToRender.length > 0 && dataToRender.every(t => selectedTransactions.has(t.id));
+            document.getElementById('selectAllCheckbox').checked = allSelected;
+        }
+        
+        function getCurrentDisplayedTransactions() {
+            const searchTerm = document.getElementById('globalSearch').value.toLowerCase();
+            const filterType = document.getElementById('filterType').value;
+            
+            let filtered = transactions;
+            if (filterType) filtered = filtered.filter(t => t.type === filterType);
+            if (searchTerm) {
+                filtered = filtered.filter(t => 
+                    t.slNo.toString().includes(searchTerm) ||
+                    t.date.toLowerCase().includes(searchTerm) ||
+                    t.type.toLowerCase().includes(searchTerm) ||
+                    t.billNo.toLowerCase().includes(searchTerm) ||
+                    t.name.toLowerCase().includes(searchTerm) ||
+                    (t.description && t.description.toLowerCase().includes(searchTerm)) ||
+                    t.cash.toString().includes(searchTerm) ||
+                    t.sale.toString().includes(searchTerm) ||
+                    t.purchase.toString().includes(searchTerm)
+                );
+            }
+            return filtered;
+        }
+        
+        function updateMultiDeleteButton() {
+            document.getElementById('multiDeleteBtn').disabled = selectedTransactions.size === 0;
+        }
+        
+        function deleteSelectedTransactions() {
+            if (selectedTransactions.size === 0) return;
+            
+            if (confirm(`Are you sure you want to delete ${selectedTransactions.size} selected transaction(s)?`)) {
+                saveToHistory();
+                transactions = transactions.filter(t => !selectedTransactions.has(t.id));
+                resetSlNumbers();
+                saveTransactions();
+                selectedTransactions.clear();
+                sortBySlNoDesc();
+                updateSummary();
+                updateCurrentMonthDisplay();
+                updateNextSlNo();
+                showFormStatus(`Transaction(s) deleted successfully!`, 'success');
+            }
+        }
+        
+        function filterTransactions() {
+            const searchTerm = document.getElementById('globalSearch').value.toLowerCase();
+            const filterType = document.getElementById('filterType').value;
+            
+            let filtered = transactions;
+            if (filterType) filtered = filtered.filter(t => t.type === filterType);
+            if (searchTerm) {
+                filtered = filtered.filter(t => 
+                    t.slNo.toString().includes(searchTerm) ||
+                    t.date.toLowerCase().includes(searchTerm) ||
+                    t.type.toLowerCase().includes(searchTerm) ||
+                    t.billNo.toLowerCase().includes(searchTerm) ||
+                    t.name.toLowerCase().includes(searchTerm) ||
+                    (t.description && t.description.toLowerCase().includes(searchTerm)) ||
+                    t.cash.toString().includes(searchTerm) ||
+                    t.sale.toString().includes(searchTerm) ||
+                    t.purchase.toString().includes(searchTerm)
+                );
+            }
+            sortTransactions(filtered);
+        }
+        
+        function sortTransactions(dataToSort = null) {
+            const sortColumn = document.getElementById('sortColumn').value;
+            const sortOrder = document.getElementById('sortOrder').value;
+            
+            let data = dataToSort || transactions;
+            let sorted = [...data];
+            
+            sorted.sort((a, b) => {
+                let valA = a[sortColumn];
+                let valB = b[sortColumn];
+                
+                if (['cash', 'sale', 'purchase', 'slNo'].includes(sortColumn)) {
+                    valA = parseFloat(valA) || 0;
+                    valB = parseFloat(valB) || 0;
+                }
+                
+                if (sortColumn === 'date') {
+                    valA = new Date(valA);
+                    valB = new Date(valB);
+                }
+                
+                if (valA < valB) return sortOrder === 'asc' ? -1 : 1;
+                if (valA > valB) return sortOrder === 'asc' ? 1 : -1;
+                return 0;
+            });
+            
+            renderTransactions(sorted);
+        }
+        
+        function updateSummary(data = null) {
+            const dataToUse = data || transactions;
+            const totalCash = dataToUse.reduce((sum, t) => sum + t.cash, 0);
+            const totalSales = dataToUse.reduce((sum, t) => sum + t.sale, 0);
+            const totalPurchases = dataToUse.reduce((sum, t) => sum + t.purchase, 0);
+            
+            const today = new Date().toISOString().split('T')[0];
+            const todayTransactions = dataToUse.filter(t => t.date === today);
+            const todayTotal = todayTransactions.reduce((sum, t) => sum + t.cash, 0);
+            
+            const uniqueNames = [...new Set(dataToUse.map(t => t.name))].length;
+            
+            const summaryHTML = `
+                <div class="summary-card">
+                    <div class="summary-label">Total Cash Flow</div>
+                    <div class="summary-value ${totalCash >= 0 ? 'positive' : 'negative'}">${totalCash >= 0 ? '+' : ''}Rs. ${Math.abs(totalCash).toFixed(2)}</div>
+                </div>
+                <div class="summary-card">
+                    <div class="summary-label">Total Sales</div>
+                    <div class="summary-value">Rs. ${totalSales.toFixed(2)}</div>
+                </div>
+                <div class="summary-card">
+                    <div class="summary-label">Total Purchases</div>
+                    <div class="summary-value">Rs. ${totalPurchases.toFixed(2)}</div>
+                </div>
+                <div class="summary-card">
+                    <div class="summary-label">Today's Total</div>
+                    <div class="summary-value ${todayTotal >= 0 ? 'positive' : 'negative'}">${todayTotal >= 0 ? '+' : ''}Rs. ${Math.abs(todayTotal).toFixed(2)}</div>
+                </div>
+                <div class="summary-card">
+                    <div class="summary-label">Unique Names</div>
+                    <div class="summary-value">${uniqueNames}</div>
+                </div>
+            `;
+            
+            document.getElementById('summarySection').innerHTML = summaryHTML;
+        }
+        
+        function exportToExcel() {
+            if (transactions.length === 0) {
+                showFormStatus('No data to export', 'warning');
+                return;
+            }
+            
+            const headers = ['Sl#', 'Date', 'Type', 'Bill#', 'Name', 'Description', 'Cash', 'Sale', 'Purchase', 'Updated'];
+            const csvRows = [headers.join(',')];
+            
+            transactions.forEach(t => {
+                const row = [
+                    t.slNo,
+                    t.date,
+                    t.type,
+                    `"${(t.billNo || '').replace(/"/g, '""')}"`,
+                    `"${t.name.replace(/"/g, '""')}"`,
+                    `"${(t.description || '').replace(/"/g, '""')}"`,
+                    t.cash,
+                    t.sale,
+                    t.purchase,
+                    t.updated
+                ];
+                csvRows.push(row.join(','));
+            });
+            
+            const csvString = '\uFEFF' + csvRows.join('\n');
+            const blob = new Blob([csvString], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            const url = URL.createObjectURL(blob);
+            
+            link.setAttribute('href', url);
+            link.setAttribute('download', `transactions_${new Date().toISOString().slice(0, 10)}.csv`);
+            link.style.visibility = 'hidden';
+            
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            
+            showFormStatus(`Exported ${transactions.length} transactions to CSV`, 'success');
+        }
+        
+        function openUploadModal() {
+            document.getElementById('uploadModal').style.display = 'block';
+            document.getElementById('modalFileUpload').value = '';
+            document.getElementById('uploadPreview').style.display = 'none';
+            document.getElementById('confirmUpload').disabled = true;
+        }
+        
+        function closeUploadModal() {
+            document.getElementById('uploadModal').style.display = 'none';
+        }
+        
+        function handleFileSelect(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            
+            const previewDiv = document.getElementById('uploadPreview');
+            const previewContent = document.getElementById('previewContent');
+            const uploadStatus = document.getElementById('uploadStatusMsg');
+            
+            previewContent.innerHTML = '<div>Loading file... Please wait.</div>';
+            previewDiv.style.display = 'block';
+            uploadStatus.style.display = 'none';
+            
+            const reader = new FileReader();
+            
+            reader.onload = function(e) {
+                try {
+                    const content = e.target.result;
+                    let parsedData;
+                    
+                    if (file.name.endsWith('.json')) {
+                        parsedData = JSON.parse(content);
+                        if (!Array.isArray(parsedData)) throw new Error('JSON must contain an array');
+                    } else if (file.name.endsWith('.csv')) {
+                        parsedData = parseCSV(content);
+                    } else {
+                        throw new Error('Please select a JSON or CSV file.');
+                    }
+                    
+                    if (!parsedData || parsedData.length === 0) {
+                        throw new Error('No valid data found in file');
+                    }
+                    
+                    const preview = parsedData.slice(0, 5);
+                    const previewHtml = preview.map((item, index) => 
+                        `<div style="padding: 3px; border-bottom: 1px solid #eee;">
+                            ${index + 1}. Date: ${item.date || 'N/A'} | Type: ${item.type || 'N/A'} | Name: ${item.name || 'N/A'} | Cash: ${item.cash || 0}
+                        </div>`
+                    ).join('');
+                    
+                    previewContent.innerHTML = previewHtml;
+                    window.uploadDataPreview = parsedData;
+                    document.getElementById('confirmUpload').disabled = false;
+                    
+                    uploadStatus.className = 'upload-status success';
+                    uploadStatus.innerHTML = `✓ Loaded ${parsedData.length} records successfully!`;
+                    uploadStatus.style.display = 'block';
+                    
+                } catch (error) {
+                    previewContent.innerHTML = `<div style="color: red;">Error: ${error.message}</div>`;
+                    uploadStatus.className = 'upload-status error';
+                    uploadStatus.innerHTML = `✗ Error: ${error.message}`;
+                    uploadStatus.style.display = 'block';
+                    document.getElementById('confirmUpload').disabled = true;
+                }
+            };
+            
+            reader.onerror = function() {
+                uploadStatus.className = 'upload-status error';
+                uploadStatus.innerHTML = '✗ Error reading file';
+                uploadStatus.style.display = 'block';
+                document.getElementById('confirmUpload').disabled = true;
+            };
+            
+            reader.readAsText(file, 'UTF-8');
+        }
+        
+        function parseCSV(csvText) {
+            const lines = csvText.split(/\r?\n/).filter(line => line.trim().length > 0);
+            if (lines.length === 0) return [];
+            
+            const headers = lines[0].split(',').map(h => h.trim().toLowerCase().replace(/\s+/g, ''));
+            const result = [];
+            
+            for (let i = 1; i < lines.length; i++) {
+                try {
+                    const values = parseCSVLine(lines[i]);
+                    if (values.length === 0) continue;
+                    
+                    const transaction = {};
+                    
+                    for (let j = 0; j < headers.length && j < values.length; j++) {
+                        const header = headers[j];
+                        let value = values[j].trim();
+                        
+                        if (header === 'date') {
+                            transaction.date = value;
+                        } else if (header === 'type') {
+                            transaction.type = value;
+                        } else if (header === 'bill#' || header === 'billno' || header === 'bill') {
+                            transaction.billNo = value;
+                        } else if (header === 'name') {
+                            transaction.name = value;
+                        } else if (header === 'description' || header === 'desc') {
+                            transaction.description = value;
+                        } else if (header === 'cash') {
+                            const cashVal = parseFloat(value) || 0;
+                            if (cashVal >= 0) {
+                                transaction.cashReceived = cashVal;
+                                transaction.cashIssued = 0;
+                            } else {
+                                transaction.cashReceived = 0;
+                                transaction.cashIssued = Math.abs(cashVal);
+                            }
+                            transaction.cash = cashVal;
+                        } else if (header === 'cashreceived' || header === 'cash_received') {
+                            transaction.cashReceived = parseFloat(value) || 0;
+                        } else if (header === 'cashissued' || header === 'cash_issued') {
+                            transaction.cashIssued = parseFloat(value) || 0;
+                        } else if (header === 'sale') {
+                            transaction.sale = parseFloat(value) || 0;
+                        } else if (header === 'purchase') {
+                            transaction.purchase = parseFloat(value) || 0;
+                        }
+                    }
+                    
+                    if (!transaction.date) transaction.date = new Date().toISOString().split('T')[0];
+                    if (!transaction.type) transaction.type = 'Sale';
+                    if (!transaction.name) transaction.name = 'Unknown';
+                    if (transaction.cashReceived === undefined) transaction.cashReceived = 0;
+                    if (transaction.cashIssued === undefined) transaction.cashIssued = 0;
+                    if (transaction.cash === undefined) transaction.cash = transaction.cashReceived - transaction.cashIssued;
+                    if (transaction.sale === undefined) transaction.sale = 0;
+                    if (transaction.purchase === undefined) transaction.purchase = 0;
+                    if (!transaction.billNo) transaction.billNo = '';
+                    if (!transaction.description) transaction.description = '';
+                    
+                    result.push(transaction);
+                    
+                } catch (err) {
+                    console.warn(`Error parsing row ${i}:`, err);
+                }
+            }
+            
+            return result;
+        }
+        
+        function parseCSVLine(line) {
+            const result = [];
+            let current = '';
+            let inQuotes = false;
+            
+            for (let i = 0; i < line.length; i++) {
+                const char = line[i];
+                
+                if (char === '"') {
+                    inQuotes = !inQuotes;
+                } else if (char === ',' && !inQuotes) {
+                    result.push(current);
+                    current = '';
+                } else {
+                    current += char;
+                }
+            }
+            result.push(current);
+            
+            return result.map(val => val.replace(/^"|"$/g, ''));
+        }
+        
+        function uploadData() {
+            if (!window.uploadDataPreview || !Array.isArray(window.uploadDataPreview)) {
+                showUploadStatusMessage('No valid data to upload', 'error');
+                return;
+            }
+            
+            const newTransactions = window.uploadDataPreview;
+            if (newTransactions.length === 0) {
+                showUploadStatusMessage('No transactions found', 'warning');
+                return;
+            }
+            
+            saveToHistory();
+            
+            const currentMaxSlNo = transactions.length > 0 ? Math.max(...transactions.map(t => t.slNo)) : 0;
+            const existingIds = new Set(transactions.map(t => t.id));
+            let newCount = 0;
+            
+            newTransactions.forEach((t, index) => {
+                if (!t.id) t.id = generateId();
+                if (!existingIds.has(t.id)) {
+                    if (!t.slNo || t.slNo <= currentMaxSlNo) {
+                        t.slNo = currentMaxSlNo + newCount + 1;
+                    }
+                    if (!t.updated) {
+                        t.updated = new Date().toLocaleDateString() + ' ' + new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+                    }
+                    transactions.push(t);
+                    newCount++;
+                }
+            });
+            
+            saveTransactions();
+            sortBySlNoDesc();
+            updateSummary();
+            updateCurrentMonthDisplay();
+            updateNextSlNo();
+            closeUploadModal();
+            
+            showFormStatus(`Successfully uploaded ${newCount} new transactions`, 'success');
+            window.uploadDataPreview = null;
+        }
+        
+        function showUploadStatusMessage(message, type) {
+            const statusDiv = document.getElementById('uploadStatusMsg');
+            if (statusDiv) {
+                statusDiv.textContent = message;
+                statusDiv.className = `upload-status ${type}`;
+                statusDiv.style.display = 'block';
+                setTimeout(() => statusDiv.style.display = 'none', 5000);
+            }
+        }
+        
+        function updateTransactionCount() {
+            slNoCounter = transactions.length > 0 ? Math.max(...transactions.map(t => t.slNo)) + 1 : 1;
+        }
+        
+        function showFormStatus(message, type) {
+            const statusEl = document.getElementById('formStatus');
+            statusEl.textContent = message;
+            statusEl.className = `form-status ${type}`;
+            statusEl.style.display = 'block';
+            setTimeout(() => statusEl.style.display = 'none', 3000);
+        }
+        
+        function saveTransactions() {
+            try {
+                localStorage.setItem('financeTransactions', JSON.stringify(transactions));
+                updateTransactionCount();
+                return true;
+            } catch (e) {
+                alert('Warning: Could not save to browser storage. Data will be lost on refresh.');
+                return false;
+            }
+        }
+        
+        function loadTransactions() {
+            try {
+                const stored = localStorage.getItem('financeTransactions');
+                if (stored) {
+                    transactions = JSON.parse(stored);
+                    updateTransactionCount();
+                }
+            } catch (e) {
+                transactions = [];
+            }
+        }
+        
+        function addSampleData() {
+            const today = new Date().toISOString().split('T')[0];
+            const yesterday = new Date(Date.now() - 86400000).toISOString().split('T')[0];
+            
+            const sampleTransactions = [
+                { id: generateId(), slNo: 1, date: today, type: 'Sale', billNo: 'INV-001', name: 'ABC Corp', description: 'Software sale', cashReceived: 1500, cashIssued: 0, cash: 1500, sale: 1500, purchase: 0, updated: today + ' 10:30 AM' },
+                { id: generateId(), slNo: 2, date: today, type: 'Purchase', billNo: 'PO-101', name: 'XYZ Supplies', description: 'Office equipment', cashReceived: 0, cashIssued: 750, cash: -750, sale: 0, purchase: 750, updated: today + ' 02:15 PM' },
+                { id: generateId(), slNo: 3, date: yesterday, type: 'Salary', billNo: '', name: 'John Doe', description: 'Monthly salary', cashReceived: 0, cashIssued: 2500, cash: -2500, sale: 0, purchase: 0, updated: yesterday + ' 09:45 AM' },
+                { id: generateId(), slNo: 4, date: yesterday, type: 'Sale', billNo: 'INV-002', name: 'Smith LLC', description: 'Consulting', cashReceived: 3200, cashIssued: 0, cash: 3200, sale: 3200, purchase: 0, updated: yesterday + ' 11:20 AM' },
+                { id: generateId(), slNo: 5, date: today, type: 'Vehicle', billNo: 'VEH-001', name: 'Auto Service', description: 'Car maintenance', cashReceived: 0, cashIssued: 450, cash: -450, sale: 0, purchase: 450, updated: today + ' 04:30 PM' }
+            ];
+            
+            transactions = sampleTransactions;
+            saveTransactions();
+        }
+    </script>
+</body>
+</html>
